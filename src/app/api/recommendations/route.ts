@@ -1,4 +1,4 @@
-import { catalog } from "@/lib/data/catalog";
+import { getCatalog } from "@/lib/data";
 import { recommend } from "@/lib/recommend";
 import type { Ratings, Stars } from "@/lib/types";
 
@@ -20,7 +20,8 @@ export async function POST(request: Request) {
   const ratings = readRatings(await request.json().catch(() => null));
   if (!ratings) return Response.json({ error: "Expected { ratings: { [movieId]: 1-5 } }" }, { status: 400 });
 
+  const catalog = getCatalog();
   const ids = Object.keys(ratings).map(Number);
-  const [rated, candidates] = await Promise.all([catalog.getMovies(ids), catalog.candidatesFor(ids)]);
+  const [rated, candidates] = await Promise.all([catalog.getMovies(ids), catalog.candidatesFor(ratings)]);
   return Response.json(recommend(ratings, rated, candidates));
 }

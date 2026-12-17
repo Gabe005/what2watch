@@ -8,17 +8,24 @@ export interface Person {
   name: string;
 }
 
-/** A movie, shaped so TMDB data can replace the sample data later without changing the UI. */
+/** A movie, shaped so sample data and TMDB data look the same to the UI. Ids are TMDB ids. */
 export interface Movie {
   id: number;
   title: string;
+  /** Release year; 0 when unknown. */
   year: number;
   genreIds: number[];
-  director: Person;
+  /** Missing in list results, which don't include credits. */
+  director?: Person;
+  /** Empty in list results, which don't include credits. */
   cast: Person[];
   overview: string;
   /** Average audience score out of 10, like TMDB's vote_average. */
   voteAverage: number;
+  /** How many people rated it on TMDB; unknown for sample data. */
+  voteCount?: number;
+  /** TMDB poster path, e.g. "/abc.jpg". */
+  posterPath?: string;
   imdbId?: string;
 }
 

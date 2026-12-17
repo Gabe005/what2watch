@@ -7,7 +7,8 @@ import type { Ratings, Stars } from "./types";
  * Ratings saved in this browser. When Google sign-in and the Neon database arrive,
  * this store will sync to the user's account instead.
  */
-const KEY = "w2w:ratings";
+// v2: movie ids became real TMDB ids, so ratings saved under v1 point at the wrong movies.
+const KEY = "w2w:ratings:v2";
 const EMPTY: Ratings = {};
 const listeners = new Set<() => void>();
 let cache: Ratings | null = null;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import { usingSampleData } from "@/lib/data";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,7 +36,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
         <footer className="border-t border-zinc-900 px-4 py-6 text-center text-xs text-zinc-500">
-          Sample movie data for now. Real data will come from TMDB. Ratings are saved in this browser.
+          {usingSampleData() ? (
+            <p>Showing built-in sample movies: set TMDB_READ_TOKEN for real data.</p>
+          ) : (
+            <p>
+              Movie data and images from{" "}
+              <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer" className="text-zinc-300 hover:text-amber-300">
+                TMDB
+              </a>
+              . This product uses the TMDB API but is not endorsed or certified by TMDB.
+            </p>
+          )}
+          <p className="mt-1">Your ratings are saved in this browser.</p>
         </footer>
       </body>
     </html>

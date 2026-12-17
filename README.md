@@ -2,7 +2,7 @@
 
 Rate the movies you've watched and get recommendations that match your taste. Search the way you talk.
 
-> **Status:** early prototype running on a 40-movie sample catalog. Real data from TMDB, Google sign-in and a Neon database are next.
+> **Status:** prototype with live movie data from TMDB. Google sign-in and a Neon database are next; until then, ratings are saved in your browser.
 
 ## Features
 
@@ -13,6 +13,7 @@ Rate the movies you've watched and get recommendations that match your taste. Se
   - `90s crime thrillers`, `sci-fi directed by Denis Villeneuve`, `comedies with Emma Stone`
   - Each recognised filter shows as a chip you can remove.
 - **More like this** on every movie page.
+- **Real movie data from TMDB:** posters, cast, crew and scores, with links to TMDB and IMDb.
 
 ## How it works
 
@@ -20,22 +21,28 @@ Rate the movies you've watched and get recommendations that match your taste. Se
 |---|---|
 | Search parser: genres, years, decades and people from plain text | `src/lib/search/parseQuery.ts` |
 | Recommendations: content-based scoring on genres, director and lead cast, weighted by your stars | `src/lib/recommend.ts` |
-| Movie data: a `Catalog` interface, with sample data today and TMDB next | `src/lib/data/catalog.ts` |
+| Movie data: one `Catalog` interface with two implementations, TMDB or built-in samples | `src/lib/data/` |
+| TMDB catalog: searches people through their filmographies (directors by their director credits only); recommendation candidates come from TMDB's "also liked" lists and loved directors' best-known films | `src/lib/tmdb/` |
 
 ## Tech stack
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS · Vitest
+Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS · TMDB API · Vitest
 
-Planned: TMDB API · Neon Postgres · Auth.js (Google sign-in) · Vercel hosting
+TMDB responses are cached on the server for a day, and the API token never reaches the browser.
+
+Planned: Neon Postgres · Auth.js (Google sign-in) · Vercel hosting
 
 ## Running locally
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
-npm test        # unit tests
+cp .env.example .env.local   # then paste your TMDB "API Read Access Token"
+npm run dev                  # http://localhost:3000
+npm test                     # unit tests
 ```
+
+Without a TMDB token, the app runs on 40 built-in sample movies.
 
 ## Credits
 
-Movie data will come from [TMDB](https://www.themoviedb.org/). This product will use the TMDB API but is not endorsed or certified by TMDB.
+Movie data and images come from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.

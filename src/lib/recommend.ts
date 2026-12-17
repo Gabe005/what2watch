@@ -30,13 +30,13 @@ function sharedCast(a: Movie, b: Movie) {
 }
 
 export function similarity(a: Movie, b: Movie): number {
-  const sameDirector = a.director.id === b.director.id ? 1 : 0;
+  const sameDirector = a.director && a.director.id === b.director?.id ? 1 : 0;
   const cast = Math.min(sharedCast(a, b).length * 0.6, 1.2);
   return genreSimilarity(a, b) * 1.5 + sameDirector + cast;
 }
 
 function reasonFor(rated: Movie, candidate: Movie): string {
-  if (rated.director.id === candidate.director.id) return `Also directed by ${rated.director.name}`;
+  if (rated.director && rated.director.id === candidate.director?.id) return `Also directed by ${rated.director.name}`;
   const cast = sharedCast(rated, candidate);
   if (cast.length) return `Also stars ${cast[0].name}`;
   return `Similar to ${rated.title}`;
@@ -74,7 +74,7 @@ export function recommend(
     }
     if (!best || score <= 0) continue;
 
-    score += (candidate.voteAverage - 6.5) * 0.15;
+    score += (candidate.voteAverage - 6.5) * 0.3;
     results.push({
       movie: candidate,
       score,
