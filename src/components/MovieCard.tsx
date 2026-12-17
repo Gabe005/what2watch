@@ -1,0 +1,45 @@
+import Link from "next/link";
+import type { Movie } from "@/lib/types";
+import { genreById } from "@/lib/genres";
+import { Poster } from "./Poster";
+import { StarRating } from "./StarRating";
+
+export function MovieCard({
+  movie,
+  rateable = false,
+  note,
+}: {
+  movie: Movie;
+  /** Show stars under the card so it can be rated without opening it. */
+  rateable?: boolean;
+  /** A line under the title, such as the reason it was recommended. */
+  note?: React.ReactNode;
+}) {
+  const genres = movie.genreIds
+    .slice(0, 2)
+    .map((id) => genreById(id)?.name)
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <div className="group flex flex-col gap-2">
+      <Link href={`/movie/${movie.id}`} className="block rounded-lg outline-offset-4">
+        <Poster movie={movie} className="transition-transform group-hover:-translate-y-1" />
+      </Link>
+      <div className="min-w-0">
+        <Link href={`/movie/${movie.id}`} className="block truncate font-medium hover:text-amber-300">
+          {movie.title}
+        </Link>
+        <p className="truncate text-xs text-zinc-400">
+          {movie.year} · {genres} · <span className="text-zinc-300">{movie.voteAverage.toFixed(1)}</span>
+        </p>
+        {note && <p className="mt-1 text-xs text-zinc-300">{note}</p>}
+      </div>
+      {rateable && <StarRating movieId={movie.id} title={movie.title} size="sm" />}
+    </div>
+  );
+}
+
+export function MovieGrid({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">{children}</div>;
+}

@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# What2Watch
 
-## Getting Started
+Rate the movies you've watched and get recommendations that match your taste. Search the way you talk.
 
-First, run the development server:
+> **Status:** early prototype running on a 40-movie sample catalog. Real data from TMDB, Google sign-in and a Neon database are next.
+
+## Features
+
+- **Rate movies** from 1 to 5 stars, right from the grid or on a movie's page.
+- **Recommendations** ("more like what you loved") with the reason for each pick, such as *Because you rated Inception ★★★★★ · Also directed by Christopher Nolan*.
+- **Smart search, with no AI and no cost.** Simple rules turn plain sentences into filters:
+  - `Action movie from 2010-2020 featuring Ryan Gosling` → **Action** · **2010–2020** · **Ryan Gosling**
+  - `90s crime thrillers`, `sci-fi directed by Denis Villeneuve`, `comedies with Emma Stone`
+  - Each recognised filter shows as a chip you can remove.
+- **More like this** on every movie page.
+
+## How it works
+
+| Part | File |
+|---|---|
+| Search parser: genres, years, decades and people from plain text | `src/lib/search/parseQuery.ts` |
+| Recommendations: content-based scoring on genres, director and lead cast, weighted by your stars | `src/lib/recommend.ts` |
+| Movie data: a `Catalog` interface, with sample data today and TMDB next | `src/lib/data/catalog.ts` |
+
+## Tech stack
+
+Next.js 16 (App Router) · TypeScript · Tailwind CSS · Vitest
+
+Planned: TMDB API · Neon Postgres · Auth.js (Google sign-in) · Vercel hosting
+
+## Running locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm test        # unit tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Credits
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Movie data will come from [TMDB](https://www.themoviedb.org/). This product will use the TMDB API but is not endorsed or certified by TMDB.
