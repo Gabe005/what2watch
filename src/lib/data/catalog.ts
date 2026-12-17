@@ -1,4 +1,5 @@
-import type { Movie, ParsedQuery, Person } from "../types";
+import { normalize } from "../text";
+import type { Movie, ParsedQuery, Person, Ratings } from "../types";
 import { SAMPLE_MOVIES, SAMPLE_PEOPLE } from "./sampleMovies";
 
 export interface SearchResult {
@@ -10,29 +11,22 @@ export interface SearchResult {
 }
 
 /**
- * Where movie data comes from. The sample catalog implements it today;
- * a TMDB-backed catalog will implement the same interface once the API key is set.
+ * Where movie data comes from: the sample catalog below, or TMDB (src/lib/tmdb/catalog.ts)
+ * when TMDB_READ_TOKEN is set. Pages get the right one from getCatalog() in ./index.ts.
  */
 export interface Catalog {
   getMovie(id: number): Promise<Movie | undefined>;
   getMovies(ids: number[]): Promise<Movie[]>;
   popular(limit?: number): Promise<Movie[]>;
   search(query: ParsedQuery): Promise<SearchResult>;
-  /** Movies that could be recommended to someone who rated these ones. */
-  candidatesFor(ratedIds: number[]): Promise<Movie[]>;
+  /**
+   * Movies, with credits, that could be recommended to someone with these ratings.
+   * Never includes a movie they already rated.
+   */
+  candidatesFor(ratings: Ratings, max?: number): Promise<Movie[]>;
 }
 
 const STOP_WORDS = new Set(["a", "an", "the", "of", "and", "in", "on", "to", "with", "for"]);
-
-export function normalize(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 function words(s: string): string[] {
   return normalize(s)
@@ -54,11 +48,11 @@ function findPeople(name: string, people: Person[]): Person[] {
 }
 
 function involves(movie: Movie, person: Person): boolean {
-  return movie.director.id === person.id || movie.cast.some((c) => c.id === person.id);
+  return movie.director?.id === person.id || movie.cast.some((c) => c.id === person.id);
 }
 
 function haystack(movie: Movie): string {
-  return normalize([movie.title, movie.overview, movie.director.name, ...movie.cast.map((c) => c.name)].join(" "));
+  return normalize([movie.title, movie.overview, movie.director?.name ?? "", ...movie.cast.map((c) => c.name)].join(" "));
 }
 
 export class SampleCatalog implements Catalog {
@@ -80,9 +74,8 @@ export class SampleCatalog implements Catalog {
     return [...this.movies].sort((a, b) => b.voteAverage - a.voteAverage).slice(0, limit);
   }
 
-  async candidatesFor(ratedIds: number[]) {
-    const rated = new Set(ratedIds);
-    return this.movies.filter((m) => !rated.has(m.id));
+  async candidatesFor(ratings: Ratings) {
+    return this.movies.filter((m) => ratings[m.id] === undefined);
   }
 
   async search(query: ParsedQuery): Promise<SearchResult> {
@@ -148,4 +141,3 @@ function dedupe(people: Person[]): Person[] {
   return people.filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
 }
 
-export const catalog: Catalog = new SampleCatalog();

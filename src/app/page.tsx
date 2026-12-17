@@ -1,10 +1,10 @@
-import { catalog } from "@/lib/data/catalog";
+import { getCatalog } from "@/lib/data";
 import { MovieCard, MovieGrid } from "@/components/MovieCard";
 import { Recommendations } from "@/components/Recommendations";
 import { SearchBox } from "@/components/SearchBox";
 
 export default async function Home() {
-  const popular = await catalog.popular(18);
+  const popular = await getCatalog().popular(18);
 
   return (
     <div className="flex flex-col gap-14">

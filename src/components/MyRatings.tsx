@@ -41,13 +41,13 @@ export function MyRatings() {
       {rows.map((movie) => (
         <li key={movie.id} className="flex items-center gap-4 py-3">
           <Link href={`/movie/${movie.id}`} className="w-12 shrink-0">
-            <Poster movie={movie} className="rounded-md [&_span]:hidden" />
+            <Poster movie={movie} size="sm" className="rounded-md [&_span]:hidden" />
           </Link>
           <div className="min-w-0 flex-1">
             <Link href={`/movie/${movie.id}`} className="block truncate font-medium hover:text-amber-300">
               {movie.title}
             </Link>
-            <p className="text-xs text-zinc-400">{movie.year} · {movie.director.name}</p>
+            <p className="text-xs text-zinc-400">{[movie.year || null, movie.director?.name].filter(Boolean).join(" · ")}</p>
           </div>
           <StarRating movieId={movie.id} title={movie.title} size="sm" />
         </li>

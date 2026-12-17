@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { catalog } from "@/lib/data/catalog";
+import { getCatalog } from "@/lib/data";
 import { GENRES, genreById } from "@/lib/genres";
 import { isEmpty, paramsFromQuery, queryFromParams } from "@/lib/searchParams";
 import type { ParsedQuery } from "@/lib/types";
@@ -22,7 +22,7 @@ export default function SearchPage(props: PageProps<"/search">) {
 async function SearchContent({ searchParams }: { searchParams: PageProps<"/search">["searchParams"] }) {
   const { query, typed } = queryFromParams(await searchParams);
   const empty = isEmpty(query);
-  const result = empty ? null : await catalog.search(query);
+  const result = empty ? null : await getCatalog().search(query);
   const hasYears = query.yearFrom !== undefined || query.yearTo !== undefined;
 
   // Chips show what the search understood; each one links to the same search without it.
