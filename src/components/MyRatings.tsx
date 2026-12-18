@@ -49,7 +49,7 @@ export function MyRatings() {
             </Link>
             <p className="text-xs text-zinc-400">{[movie.year || null, movie.director?.name].filter(Boolean).join(" · ")}</p>
           </div>
-          <StarRating movieId={movie.id} title={movie.title} size="sm" />
+          <StarRating movieId={movie.id} title={movie.title} size="sm" removable />
         </li>
       ))}
     </ul>

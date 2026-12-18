@@ -6,7 +6,9 @@ import { genreById } from "@/lib/genres";
 import { recommend } from "@/lib/recommend";
 import { MovieCard, MovieGrid } from "@/components/MovieCard";
 import { Poster } from "@/components/Poster";
+import { Reviews } from "@/components/Reviews";
 import { StarRating } from "@/components/StarRating";
+import { authConfigured } from "@/auth";
 
 async function load(idParam: string) {
   const id = Number(idParam);
@@ -97,6 +99,8 @@ async function MovieContent({ params }: { params: PageProps<"/movie/[id]">["para
           </div>
         </div>
       </article>
+
+      <Reviews movieId={movie.id} title={movie.title} authEnabled={authConfigured()} />
 
       {similar.length > 0 && (
         <section>

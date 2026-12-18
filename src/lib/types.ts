@@ -44,3 +44,32 @@ export interface ParsedQuery {
   /** Whatever is left: a title or a name the user typed without a hint word. */
   text: string;
 }
+
+/** Someone who wrote a review or reply. Only public profile fields: never the email. */
+export interface Author {
+  id: string;
+  name: string;
+  image?: string;
+}
+
+export interface ReviewReply {
+  id: string;
+  reviewId: string;
+  author: Author;
+  body: string;
+  /** ISO dates. */
+  createdAt: string;
+  editedAt?: string;
+}
+
+/** A text review of a movie, with the author's star rating if they rated it, and its replies. */
+export interface Review {
+  id: string;
+  movieId: number;
+  author: Author;
+  stars?: Stars;
+  body: string;
+  createdAt: string;
+  editedAt?: string;
+  replies: ReviewReply[];
+}
