@@ -5,6 +5,7 @@ import { getCatalog } from "@/lib/data";
 import { genreById } from "@/lib/genres";
 import { recommend } from "@/lib/recommend";
 import { MovieCard, MovieGrid } from "@/components/MovieCard";
+import { NotInterestedButton } from "@/components/NotInterestedButton";
 import { Poster } from "@/components/Poster";
 import { Reviews } from "@/components/Reviews";
 import { StarRating } from "@/components/StarRating";
@@ -99,9 +100,10 @@ async function MovieContent({ params }: { params: PageProps<"/movie/[id]">["para
               <p className="mb-2 text-sm text-zinc-400">Seen it?</p>
               <StarRating movieId={movie.id} title={movie.title} />
             </div>
-            <div className="flex flex-col justify-center rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-              <p className="mb-2 text-sm text-zinc-400">Not yet?</p>
+            <div className="flex flex-col justify-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+              <p className="-mb-1 text-sm text-zinc-400">Not yet?</p>
               <WatchlistButton movieId={movie.id} title={movie.title} />
+              <NotInterestedButton movieId={movie.id} title={movie.title} />
             </div>
           </div>
         </div>

@@ -76,3 +76,6 @@ export interface Review {
 
 /** Movies a user wants to watch: movie id → when it was added (ISO date). */
 export type Watchlist = Record<number, string>;
+
+/** Movies a user doesn't want recommended: movie id → when they hid it (ISO date). */
+export type NotInterested = Record<number, string>;

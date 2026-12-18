@@ -51,7 +51,7 @@ export class TmdbCatalog implements Catalog {
     return page.results.slice(0, limit).map(mapListMovie);
   }
 
-  async candidatesFor(ratings: Ratings, max = DEFAULT_CANDIDATES): Promise<Movie[]> {
+  async candidatesFor(ratings: Ratings, max = DEFAULT_CANDIDATES, exclude?: ReadonlySet<number>): Promise<Movie[]> {
     const seeds = Object.entries(ratings)
       .filter(([, stars]) => stars >= 4)
       .sort(([, a], [, b]) => b - a)
@@ -80,7 +80,7 @@ export class TmdbCatalog implements Catalog {
     const votes = new Map<number, number>();
     lists.forEach((list) =>
       list?.results.forEach((m, rank) => {
-        if (ratings[m.id] !== undefined) return;
+        if (ratings[m.id] !== undefined || exclude?.has(m.id)) return;
         if ((m.vote_count ?? 0) < MIN_VOTES || (m.vote_average ?? 0) < MIN_SCORE) return;
         votes.set(m.id, (votes.get(m.id) ?? 0) + 1 - rank / 100);
       }),

@@ -32,3 +32,13 @@ describe("SampleCatalog.search", () => {
     expect(res.movies.every((m) => m.genreIds.includes(80))).toBe(true);
   });
 });
+
+describe("SampleCatalog.candidatesFor", () => {
+  it("skips rated movies and movies the user is not interested in", async () => {
+    const [rated, hidden] = (await catalog.popular(2)).map((m) => m.id);
+    const ids = (await catalog.candidatesFor({ [rated]: 5 }, undefined, new Set([hidden]))).map((m) => m.id);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids).not.toContain(rated);
+    expect(ids).not.toContain(hidden);
+  });
+});

@@ -2,10 +2,11 @@
 
 import { SessionProvider, useSession } from "next-auth/react";
 import { useEffect } from "react";
+import { connectNotInterested, disconnectNotInterested } from "@/lib/notInterestedStore";
 import { connectAccount, disconnectAccount } from "@/lib/ratingsStore";
 import { connectWatchlist, disconnectWatchlist } from "@/lib/watchlistStore";
 
-/** Session context, plus switching ratings and the watchlist between this browser and the account. */
+/** Session context, plus switching ratings and the movie lists between this browser and the account. */
 export function Providers({ authEnabled, children }: { authEnabled: boolean; children: React.ReactNode }) {
   if (!authEnabled) return <>{children}</>;
   return (
@@ -27,9 +28,11 @@ function RatingsSync() {
         .catch(() => {})
         .then(() => connectWatchlist(userId))
         .catch(() => {}); // offline: keep using this browser's lists
+      void connectNotInterested(userId).catch(() => {});
     } else if (status === "unauthenticated") {
       disconnectAccount();
       disconnectWatchlist();
+      disconnectNotInterested();
     }
   }, [status, userId]);
 

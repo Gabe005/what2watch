@@ -66,6 +66,19 @@ export const watchlist = pgTable(
   (item) => [primaryKey({ columns: [item.userId, item.movieId] })],
 );
 
+/** Movies a user doesn't want recommended. Movie ids are TMDB ids. */
+export const notInterested = pgTable(
+  "not_interested",
+  {
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    movieId: integer("movieId").notNull(),
+    addedAt: timestamp("addedAt", { mode: "date" }).notNull().defaultNow(),
+  },
+  (item) => [primaryKey({ columns: [item.userId, item.movieId] })],
+);
+
 /** Review and reply length limits, shared by the database checks, the API and the forms. */
 export const REVIEW_MAX = 5000;
 export const REPLY_MAX = 2000;
