@@ -7,7 +7,6 @@ Rate the movies you've watched and get recommendations that match your taste. Se
 ## Features
 
 - **Rate movies** from 1 to 5 stars, right from the grid or on a movie's page.
-- **Write reviews** of the movies you've seen, and reply to other people's reviews. Every review comes with a star rating.
 - **Sign in with Google** to keep your ratings on every device. Ratings made before signing in are moved into your account, and never overwrite ratings already there.
 - **Recommendations** ("more like what you loved") with the reason for each pick, such as *Because you rated Inception ★★★★★ · Also directed by Christopher Nolan*.
 - **Smart search, with no AI and no cost.** Simple rules turn plain sentences into filters:
@@ -27,6 +26,7 @@ Rate the movies you've watched and get recommendations that match your taste. Se
 | Accounts and ratings: Drizzle schema and SQL migrations; ratings functions tested against a real in-memory Postgres (PGlite) | `src/db/`, `drizzle/` |
 | Sign-in: Auth.js with Google, users stored through the Drizzle adapter, sessions in signed cookies | `src/auth.ts` |
 | TMDB catalog: searches people through their filmographies (directors by their director credits only); recommendation candidates come from TMDB's "also liked" lists and loved directors' best-known films | `src/lib/tmdb/` |
+| Reviews and replies: one review per person per movie, which always comes with a star rating (the author's rating of the movie); posting a review without stars, or removing the rating behind a review, is refused | `src/db/reviews.ts`, `src/components/Reviews.tsx` |
 
 ## Tech stack
 

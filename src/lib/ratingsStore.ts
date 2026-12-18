@@ -67,7 +67,6 @@ function withRating(ratings: Ratings, movieId: number, stars: Stars | null): Rat
 }
 
 export function setRating(movieId: number, stars: Stars | null) {
-  if (ratingError?.movieId === movieId) ratingError = null;
   if (mode === "local") {
     writeLocal(withRating(readLocal(), movieId, stars));
     emit();
@@ -76,6 +75,7 @@ export function setRating(movieId: number, stars: Stars | null) {
 
   // Show the change right away; undo it if the server says no.
   const before = accountCache;
+  if (ratingError?.movieId === movieId) ratingError = null;
   accountCache = withRating(accountCache, movieId, stars);
   emit();
   fetch("/api/ratings", {
