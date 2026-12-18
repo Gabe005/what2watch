@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { signIn, useSession } from "next-auth/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import type { Author, Review, ReviewReply } from "@/lib/types";
+import { useRatings } from "@/lib/ratingsStore";
+import type { Author, Review, ReviewReply, Stars } from "@/lib/types";
+import { StarRating } from "./StarRating";
 
 // Same limits as the database (src/db/schema.ts); the server checks them again.
 const REVIEW_MAX = 5000;
@@ -14,6 +16,7 @@ type Viewer = { id: string } | null;
 /**
  * Text reviews of a movie and replies to them. Anyone can read; signed-in people can write one
  * review per movie, reply to any review, and edit or delete what they wrote.
+ * A review always comes with a star rating: the author's rating of the movie.
  */
 export function Reviews({ movieId, title, authEnabled }: { movieId: number; title: string; authEnabled: boolean }) {
   // useSession only works inside the SessionProvider, which exists only when sign-in is set up.
@@ -30,11 +33,11 @@ function WithSession({ movieId, title }: { movieId: number; title: string }) {
   return <ReviewList movieId={movieId} title={title} viewer={viewer} canSignIn={status === "unauthenticated"} />;
 }
 
-async function send(url: string, method: string, body?: string) {
+async function send(url: string, method: string, payload?: Record<string, unknown>) {
   const res = await fetch(url, {
     method,
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify({ body }),
+    headers: payload === undefined ? undefined : { "Content-Type": "application/json" },
+    body: payload === undefined ? undefined : JSON.stringify(payload),
   });
   if (!res.ok) {
     const data = (await res.json().catch(() => null)) as { error?: string } | null;
@@ -61,6 +64,7 @@ function ReviewList({
 }) {
   const [reviews, setReviews] = useState<Review[] | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const myStars = useRatings()[movieId];
 
   const reload = useCallback(
     () =>
@@ -109,12 +113,14 @@ function ReviewList({
         <div className="mb-6">
           <TextForm
             label={`Your review of ${title}`}
+            header={<RatingPicker movieId={movieId} title={title} stars={myStars} />}
             placeholder={`What did you think of ${title}?`}
             max={REVIEW_MAX}
             rows={4}
             submitLabel="Post review"
+            blockedReason={myStars ? undefined : "Rate the movie to post your review"}
             onSubmit={async (text) => {
-              await send(`/api/movies/${movieId}/reviews`, "POST", text);
+              await send(`/api/movies/${movieId}/reviews`, "POST", { body: text, stars: myStars });
               await reload();
             }}
             clearOnSubmit
@@ -145,7 +151,7 @@ function ReviewList({
       ) : (
         <ul className="flex flex-col gap-4">
           {shown.map((review) => (
-            <ReviewItem key={review.id} review={review} viewer={viewer} reload={reload} />
+            <ReviewItem key={review.id} review={review} title={title} viewer={viewer} reload={reload} />
           ))}
         </ul>
       )}
@@ -153,18 +159,31 @@ function ReviewList({
   );
 }
 
-function ReviewItem({ review, viewer, reload }: { review: Review; viewer: Viewer; reload: () => Promise<void> }) {
+function ReviewItem({
+  review,
+  title,
+  viewer,
+  reload,
+}: {
+  review: Review;
+  title: string;
+  viewer: Viewer;
+  reload: () => Promise<void>;
+}) {
   const [editing, setEditing] = useState(false);
   const [replying, setReplying] = useState(false);
   const isMine = viewer?.id === review.author.id;
+  // Your own stars come from your ratings, so changing them anywhere on the page shows here at once.
+  const myStars = useRatings()[review.movieId];
+  const stars = isMine ? myStars : review.stars;
 
   return (
     <li className={`rounded-xl border p-4 ${isMine ? "border-amber-400/30 bg-amber-400/[0.03]" : "border-zinc-800"}`}>
       <PostHeader author={review.author} createdAt={review.createdAt} editedAt={review.editedAt} isMine={isMine}>
-        {review.stars && (
-          <span className="text-amber-400" aria-label={`rated it ${review.stars} out of 5`}>
-            {"★".repeat(review.stars)}
-            <span className="text-zinc-700">{"★".repeat(5 - review.stars)}</span>
+        {stars && (
+          <span className="text-amber-400" aria-label={`rated it ${stars} out of 5`}>
+            {"★".repeat(stars)}
+            <span className="text-zinc-700">{"★".repeat(5 - stars)}</span>
           </span>
         )}
       </PostHeader>
@@ -173,13 +192,16 @@ function ReviewItem({ review, viewer, reload }: { review: Review; viewer: Viewer
         <div className="mt-3">
           <TextForm
             label="Edit your review"
+            header={<RatingPicker movieId={review.movieId} title={title} stars={myStars} />}
             initial={review.body}
             max={REVIEW_MAX}
             rows={4}
             submitLabel="Save"
+            blockedReason={myStars ? undefined : "Rate the movie to save your review"}
+            allowUnchanged={myStars !== review.stars}
             autoFocus
             onSubmit={async (text) => {
-              await send(`/api/reviews/${review.id}`, "PATCH", text);
+              await send(`/api/reviews/${review.id}`, "PATCH", { body: text, stars: myStars });
               await reload();
               setEditing(false);
             }}
@@ -224,7 +246,7 @@ function ReviewItem({ review, viewer, reload }: { review: Review; viewer: Viewer
                 submitLabel="Reply"
                 autoFocus
                 onSubmit={async (text) => {
-                  await send(`/api/reviews/${review.id}/replies`, "POST", text);
+                  await send(`/api/reviews/${review.id}/replies`, "POST", { body: text });
                   await reload();
                   setReplying(false);
                 }}
@@ -255,7 +277,7 @@ function ReplyItem({ reply, viewer, reload }: { reply: ReviewReply; viewer: View
             submitLabel="Save"
             autoFocus
             onSubmit={async (text) => {
-              await send(`/api/replies/${reply.id}`, "PATCH", text);
+              await send(`/api/replies/${reply.id}`, "PATCH", { body: text });
               await reload();
               setEditing(false);
             }}
@@ -279,6 +301,18 @@ function ReplyItem({ reply, viewer, reload }: { reply: ReviewReply; viewer: View
         </>
       )}
     </li>
+  );
+}
+
+/** The stars at the top of the review form. They are your rating of the movie, saved as soon as you pick. */
+function RatingPicker({ movieId, title, stars }: { movieId: number; title: string; stars?: Stars }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      <span className={stars ? "text-zinc-400" : "text-zinc-200"}>
+        Your rating{!stars && <span className="text-amber-400"> (required)</span>}
+      </span>
+      <StarRating movieId={movieId} title={title} size="sm" removable={false} />
+    </div>
   );
 }
 
@@ -384,6 +418,9 @@ function Actions({
 
 function TextForm({
   label,
+  header,
+  blockedReason,
+  allowUnchanged = false,
   placeholder,
   initial = "",
   max,
@@ -395,6 +432,12 @@ function TextForm({
   autoFocus = false,
 }: {
   label: string;
+  /** Shown above the text box, such as the star rating for a review. */
+  header?: React.ReactNode;
+  /** Why it can't be submitted yet; shown next to the disabled button. */
+  blockedReason?: string;
+  /** Allow saving without text changes, when something else in the form changed. */
+  allowUnchanged?: boolean;
   placeholder?: string;
   initial?: string;
   max: number;
@@ -426,7 +469,7 @@ function TextForm({
     <form
       onSubmit={async (e) => {
         e.preventDefault();
-        if (busy || length === 0 || tooLong) return;
+        if (busy || length === 0 || tooLong || blockedReason) return;
         setBusy(true);
         setProblem(null);
         try {
@@ -440,6 +483,7 @@ function TextForm({
       }}
       className="flex flex-col gap-2"
     >
+      {header}
       <label htmlFor={id} className="sr-only">{label}</label>
       <textarea
         id={id}
@@ -457,7 +501,7 @@ function TextForm({
       <div className="flex items-center gap-3 text-xs">
         <button
           type="submit"
-          disabled={busy || length === 0 || tooLong || (!clearOnSubmit && unchanged)}
+          disabled={busy || length === 0 || tooLong || !!blockedReason || (!clearOnSubmit && unchanged && !allowUnchanged)}
           className="rounded-full bg-amber-400 px-4 py-1.5 text-sm font-medium text-zinc-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {busy ? "Saving…" : submitLabel}
@@ -468,6 +512,7 @@ function TextForm({
           </button>
         )}
         {problem && <span role="alert" className="text-red-300">{problem}</span>}
+        {!problem && blockedReason && length > 0 && <span className="text-zinc-400">{blockedReason}</span>}
         <span className={`ml-auto tabular-nums ${tooLong ? "text-red-300" : "text-zinc-500"}`}>
           {length > max * 0.8 || tooLong ? `${length.toLocaleString()}/${max.toLocaleString()}` : ""}
         </span>

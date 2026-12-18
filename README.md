@@ -28,6 +28,7 @@ Rate the movies you've watched and get recommendations that match your taste. Se
 | Accounts, ratings, watchlist and reviews: Drizzle schema and SQL migrations; database functions tested against a real in-memory Postgres (PGlite) | `src/db/`, `drizzle/` |
 | Sign-in: Auth.js with Google, users stored through the Drizzle adapter, sessions in signed cookies | `src/auth.ts` |
 | TMDB catalog: searches people through their filmographies (directors by their director credits only); recommendation candidates come from TMDB's "also liked" lists and loved directors' best-known films | `src/lib/tmdb/` |
+| Reviews and replies: one review per person per movie, which always comes with a star rating (the author's rating of the movie); posting a review without stars, or removing the rating behind a review, is refused | `src/db/reviews.ts`, `src/components/Reviews.tsx` |
 
 ## Tech stack
 

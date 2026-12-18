@@ -1,6 +1,7 @@
 import { currentUserId } from "@/auth";
 import { getDb } from "@/db";
 import { getRatings, isStars, setRating } from "@/db/ratings";
+import { hasReview } from "@/db/reviews";
 
 const unauthorized = () => Response.json({ error: "Sign in to save ratings to your account" }, { status: 401 });
 
@@ -23,6 +24,14 @@ export async function PUT(request: Request) {
     return Response.json({ error: "Expected { movieId: number, stars: 1-5 | null }" }, { status: 400 });
   }
 
-  await setRating(getDb(), userId, movieId, stars);
+  const db = getDb();
+  // A written review always comes with a rating.
+  if (stars === null && (await hasReview(db, userId, movieId))) {
+    return Response.json(
+      { error: "Your review needs a rating. Delete the review first to remove your rating." },
+      { status: 409 },
+    );
+  }
+  await setRating(db, userId, movieId, stars);
   return new Response(null, { status: 204 });
 }
