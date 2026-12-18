@@ -8,6 +8,7 @@ import { MovieCard, MovieGrid } from "@/components/MovieCard";
 import { Poster } from "@/components/Poster";
 import { Reviews } from "@/components/Reviews";
 import { StarRating } from "@/components/StarRating";
+import { WatchlistButton } from "@/components/WatchlistButton";
 import { authConfigured } from "@/auth";
 
 async function load(idParam: string) {
@@ -93,9 +94,15 @@ async function MovieContent({ params }: { params: PageProps<"/movie/[id]">["para
               </>
             )}
           </dl>
-          <div className="mt-2 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-            <p className="mb-2 text-sm text-zinc-400">Seen it?</p>
-            <StarRating movieId={movie.id} title={movie.title} />
+          <div className="mt-2 flex flex-wrap items-stretch gap-3">
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+              <p className="mb-2 text-sm text-zinc-400">Seen it?</p>
+              <StarRating movieId={movie.id} title={movie.title} />
+            </div>
+            <div className="flex flex-col justify-center rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+              <p className="mb-2 text-sm text-zinc-400">Not yet?</p>
+              <WatchlistButton movieId={movie.id} title={movie.title} />
+            </div>
           </div>
         </div>
       </article>

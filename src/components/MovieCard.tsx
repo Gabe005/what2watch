@@ -3,6 +3,7 @@ import type { Movie } from "@/lib/types";
 import { genreById } from "@/lib/genres";
 import { Poster } from "./Poster";
 import { StarRating } from "./StarRating";
+import { WatchlistButton } from "./WatchlistButton";
 
 export function MovieCard({
   movie,
@@ -23,9 +24,14 @@ export function MovieCard({
 
   return (
     <div className="group flex flex-col gap-2">
-      <Link href={`/movie/${movie.id}`} className="block rounded-lg outline-offset-4">
-        <Poster movie={movie} className="transition-transform group-hover:-translate-y-1" />
-      </Link>
+      <div className="relative transition-transform group-hover:-translate-y-1">
+        <Link href={`/movie/${movie.id}`} className="block rounded-lg outline-offset-4">
+          <Poster movie={movie} />
+        </Link>
+        <div className="absolute right-2 top-2">
+          <WatchlistButton movieId={movie.id} title={movie.title} variant="icon" />
+        </div>
+      </div>
       <div className="min-w-0">
         <Link href={`/movie/${movie.id}`} className="block truncate font-medium hover:text-amber-300">
           {movie.title}

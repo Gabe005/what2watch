@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { Ratings, Stars } from "./types";
+import { markWatched } from "./watchlistStore";
 
 /**
  * The user's ratings, in one of two places:
@@ -67,6 +68,7 @@ function withRating(ratings: Ratings, movieId: number, stars: Stars | null): Rat
 }
 
 export function setRating(movieId: number, stars: Stars | null) {
+  if (stars !== null) markWatched(movieId);
   if (mode === "local") {
     writeLocal(withRating(readLocal(), movieId, stars));
     emit();

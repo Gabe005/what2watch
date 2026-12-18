@@ -73,3 +73,6 @@ export interface Review {
   editedAt?: string;
   replies: ReviewReply[];
 }
+
+/** Movies a user wants to watch: movie id → when it was added (ISO date). */
+export type Watchlist = Record<number, string>;
