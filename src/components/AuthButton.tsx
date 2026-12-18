@@ -13,9 +13,11 @@ export function AuthButton() {
       <button
         type="button"
         onClick={() => signIn("google")}
-        className="rounded-full border border-zinc-700 px-3 py-1.5 text-sm hover:border-zinc-500"
+        aria-label="Sign in with Google"
+        className="whitespace-nowrap rounded-full border border-zinc-700 px-3 py-1.5 text-sm hover:border-zinc-500"
       >
-        Sign in with Google
+        <span className="sm:hidden">Sign in</span>
+        <span className="hidden sm:inline">Sign in with Google</span>
       </button>
     );
   }

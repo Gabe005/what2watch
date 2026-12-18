@@ -30,11 +30,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-zinc-950 text-zinc-100">
         <Providers authEnabled={authEnabled}>
           <header className="sticky top-0 z-10 border-b border-zinc-900 bg-zinc-950/85 backdrop-blur">
-            <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
+            {/* On phones the links drop to a second row under the logo and sign-in, so nothing overflows. */}
+            <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
               <Link href="/" className="text-lg font-bold tracking-tight">
                 What<span className="text-amber-400">2</span>Watch
               </Link>
-              <div className="flex gap-4 text-sm text-zinc-400">
+              <div className="order-last flex w-full gap-5 text-sm text-zinc-400 sm:order-none sm:w-auto sm:gap-4">
                 <Link href="/search" className="hover:text-zinc-100">Search</Link>
                 <Link href="/watchlist" className="hover:text-zinc-100">
                   Watchlist
