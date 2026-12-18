@@ -4,24 +4,40 @@ import { useSyncExternalStore } from "react";
 import type { Ratings, Stars } from "./types";
 
 /**
- * Ratings saved in this browser. When Google sign-in and the Neon database arrive,
- * this store will sync to the user's account instead.
+ * The user's ratings, in one of two places:
+ *   - signed out: this browser's localStorage
+ *   - signed in:  their account (Neon), through /api/ratings
+ * On sign-in, ratings made while signed out are copied into the account.
  */
+
 // v2: movie ids became real TMDB ids, so ratings saved under v1 point at the wrong movies.
 const KEY = "w2w:ratings:v2";
 const EMPTY: Ratings = {};
 const listeners = new Set<() => void>();
-let cache: Ratings | null = null;
 
-function read(): Ratings {
-  if (cache) return cache;
+let mode: "local" | "account" = "local";
+let localCache: Ratings | null = null;
+let accountCache: Ratings = EMPTY;
+let accountUser: string | null = null;
+
+function readLocal(): Ratings {
+  if (localCache) return localCache;
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    cache = parsed && typeof parsed === "object" ? (parsed as Ratings) : {};
+    localCache = parsed && typeof parsed === "object" ? (parsed as Ratings) : {};
   } catch {
-    cache = {};
+    localCache = {};
   }
-  return cache;
+  return localCache;
+}
+
+function writeLocal(next: Ratings) {
+  localCache = next;
+  localStorage.setItem(KEY, JSON.stringify(next));
+}
+
+function read(): Ratings {
+  return mode === "account" ? accountCache : readLocal();
 }
 
 function emit() {
@@ -32,7 +48,7 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
     if (e.key === KEY) {
-      cache = null;
+      localCache = null;
       listener();
     }
   };
@@ -43,12 +59,66 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function setRating(movieId: number, stars: Stars | null) {
-  const next = { ...read() };
+function withRating(ratings: Ratings, movieId: number, stars: Stars | null): Ratings {
+  const next = { ...ratings };
   if (stars === null) delete next[movieId];
   else next[movieId] = stars;
-  cache = next;
-  localStorage.setItem(KEY, JSON.stringify(next));
+  return next;
+}
+
+export function setRating(movieId: number, stars: Stars | null) {
+  if (mode === "local") {
+    writeLocal(withRating(readLocal(), movieId, stars));
+    emit();
+    return;
+  }
+
+  // Show the change right away; undo it if the server says no.
+  const before = accountCache;
+  accountCache = withRating(accountCache, movieId, stars);
+  emit();
+  fetch("/api/ratings", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ movieId, stars }),
+  })
+    .then((res) => {
+      if (!res.ok) throw new Error(`Saving rating failed: ${res.status}`);
+    })
+    .catch(() => {
+      if (accountCache[movieId] === (stars ?? undefined)) {
+        accountCache = withRating(accountCache, movieId, before[movieId] ?? null);
+        emit();
+      }
+    });
+}
+
+/** Switch to the signed-in user's account, copying in any ratings made while signed out. */
+export async function connectAccount(userId: string) {
+  if (mode === "account" && accountUser === userId) return;
+  const local = readLocal();
+  const hasLocal = Object.keys(local).length > 0;
+  const res = hasLocal
+    ? await fetch("/api/ratings/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ratings: local }),
+      })
+    : await fetch("/api/ratings");
+  if (!res.ok) return; // keep using this browser's ratings
+  accountCache = (await res.json()) as Ratings;
+  accountUser = userId;
+  mode = "account";
+  if (hasLocal) writeLocal({}); // they live in the account now
+  emit();
+}
+
+/** Back to this browser's ratings after signing out. */
+export function disconnectAccount() {
+  if (mode === "local") return;
+  mode = "local";
+  accountUser = null;
+  accountCache = EMPTY;
   emit();
 }
 
