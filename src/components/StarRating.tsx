@@ -10,10 +10,13 @@ export function StarRating({
   movieId,
   title,
   size = "md",
+  removable = size === "md",
 }: {
   movieId: number;
   title: string;
   size?: "sm" | "md";
+  /** Show a "Remove" button next to the stars once the movie is rated. */
+  removable?: boolean;
 }) {
   const current = useRatings()[movieId];
   const [hover, setHover] = useState<number | null>(null);
@@ -54,6 +57,21 @@ export function StarRating({
       </div>
       {size === "md" && (
         <span className="text-sm text-zinc-400">{current ? `You rated ${current}/5` : "Rate it"}</span>
+      )}
+      {removable && current !== undefined && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setHover(null);
+            setRating(movieId, null);
+          }}
+          aria-label={`Remove your rating for ${title}`}
+          className="text-xs text-zinc-500 underline-offset-2 hover:text-red-300 hover:underline"
+        >
+          Remove
+        </button>
       )}
     </div>
   );

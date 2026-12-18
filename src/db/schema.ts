@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, integer, pgTable, primaryKey, smallint, text, timestamp } from "drizzle-orm/pg-core";
+import { check, index, integer, pgTable, primaryKey, smallint, text, timestamp, unique } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
 
 /**
@@ -50,5 +50,55 @@ export const ratings = pgTable(
   (rating) => [
     primaryKey({ columns: [rating.userId, rating.movieId] }),
     check("rating_stars_1_to_5", sql`${rating.stars} between 1 and 5`),
+  ],
+);
+
+/** Review and reply length limits, shared by the database checks, the API and the forms. */
+export const REVIEW_MAX = 5000;
+export const REPLY_MAX = 2000;
+
+/** A written, text-only review of a movie. One per user per movie: writing again means editing it. */
+export const reviews = pgTable(
+  "review",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    movieId: integer("movieId").notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+    /** Set only when the author edits it. */
+    editedAt: timestamp("editedAt", { mode: "date" }),
+  },
+  (review) => [
+    unique("review_user_movie").on(review.userId, review.movieId),
+    index("review_movie_idx").on(review.movieId, review.createdAt),
+    check("review_body_length", sql`char_length(${review.body}) between 1 and ${sql.raw(String(REVIEW_MAX))}`),
+  ],
+);
+
+/** A reply to a review. Deleting the review deletes its replies. */
+export const reviewReplies = pgTable(
+  "review_reply",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    reviewId: text("reviewId")
+      .notNull()
+      .references(() => reviews.id, { onDelete: "cascade" }),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+    editedAt: timestamp("editedAt", { mode: "date" }),
+  },
+  (reply) => [
+    index("review_reply_review_idx").on(reply.reviewId, reply.createdAt),
+    check("review_reply_body_length", sql`char_length(${reply.body}) between 1 and ${sql.raw(String(REPLY_MAX))}`),
   ],
 );

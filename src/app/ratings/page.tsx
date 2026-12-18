@@ -8,7 +8,7 @@ export default function RatingsPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">My ratings</h1>
         <p className="mt-1 text-sm text-zinc-400">
-          Change or clear a rating any time. Click a star you already picked to clear it.
+          Change a rating any time, or remove it if you rated the wrong movie.
         </p>
       </div>
       <MyRatings />
