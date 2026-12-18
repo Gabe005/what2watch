@@ -7,7 +7,7 @@ import * as schema from "./schema";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema, any>;
 
-const { ratings } = schema;
+const { ratings, watchlist } = schema;
 
 export function isStars(value: unknown): value is Stars {
   return value === 1 || value === 2 || value === 3 || value === 4 || value === 5;
@@ -23,7 +23,7 @@ export async function getRatings(db: Db, userId: string): Promise<Ratings> {
   return result;
 }
 
-/** Set a rating, or clear it with null. */
+/** Set a rating, or clear it with null. Rating a movie takes it off the watchlist: it's been watched. */
 export async function setRating(db: Db, userId: string, movieId: number, stars: Stars | null): Promise<void> {
   if (stars === null) {
     await db.delete(ratings).where(and(eq(ratings.userId, userId), eq(ratings.movieId, movieId)));
@@ -36,6 +36,7 @@ export async function setRating(db: Db, userId: string, movieId: number, stars: 
       target: [ratings.userId, ratings.movieId],
       set: { stars, updatedAt: new Date() },
     });
+  await db.delete(watchlist).where(and(eq(watchlist.userId, userId), eq(watchlist.movieId, movieId)));
 }
 
 /**

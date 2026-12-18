@@ -42,14 +42,14 @@ export function AuthButton() {
   );
 }
 
-/** The footer line about where ratings are kept. */
+/** The footer line about where ratings and the watchlist are kept. */
 export function RatingsNote() {
   const { status } = useSession();
   return (
     <p className="mt-1">
       {status === "authenticated"
-        ? "Your ratings are saved to your account."
-        : "Your ratings are saved in this browser. Sign in to keep them on every device."}
+        ? "Your ratings and watchlist are saved to your account."
+        : "Your ratings and watchlist are saved in this browser. Sign in to keep them on every device."}
     </p>
   );
 }

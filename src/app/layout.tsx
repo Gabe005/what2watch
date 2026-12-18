@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { authConfigured } from "@/auth";
 import { AuthButton, RatingsNote } from "@/components/AuthButton";
 import { Providers } from "@/components/Providers";
+import { WatchlistCount } from "@/components/WatchlistButton";
 import { usingSampleData } from "@/lib/data";
 import "./globals.css";
 
@@ -35,6 +36,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </Link>
               <div className="flex gap-4 text-sm text-zinc-400">
                 <Link href="/search" className="hover:text-zinc-100">Search</Link>
+                <Link href="/watchlist" className="hover:text-zinc-100">
+                  Watchlist
+                  <WatchlistCount />
+                </Link>
                 <Link href="/ratings" className="hover:text-zinc-100">My ratings</Link>
               </div>
               {authEnabled && (
@@ -57,7 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 . This product uses the TMDB API but is not endorsed or certified by TMDB.
               </p>
             )}
-            {authEnabled ? <RatingsNote /> : <p className="mt-1">Your ratings are saved in this browser.</p>}
+            {authEnabled ? <RatingsNote /> : <p className="mt-1">Your ratings and watchlist are saved in this browser.</p>}
           </footer>
         </Providers>
       </body>

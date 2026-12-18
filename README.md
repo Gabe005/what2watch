@@ -7,7 +7,9 @@ Rate the movies you've watched and get recommendations that match your taste. Se
 ## Features
 
 - **Rate movies** from 1 to 5 stars, right from the grid or on a movie's page.
-- **Sign in with Google** to keep your ratings on every device. Ratings made before signing in are moved into your account, and never overwrite ratings already there.
+- **Watchlist:** bookmark any movie to watch later, from its poster or its page. Rating a movie takes it off the watchlist, since you've now seen it.
+- **Write reviews** of the movies you've seen, and reply to other people's reviews.
+- **Sign in with Google** to keep your ratings and watchlist on every device. Anything saved before signing in is moved into your account, and never overwrites what's already there.
 - **Recommendations** ("more like what you loved") with the reason for each pick, such as *Because you rated Inception ★★★★★ · Also directed by Christopher Nolan*.
 - **Smart search, with no AI and no cost.** Simple rules turn plain sentences into filters:
   - `Action movie from 2010-2020 featuring Ryan Gosling` → **Action** · **2010–2020** · **Ryan Gosling**
@@ -23,7 +25,7 @@ Rate the movies you've watched and get recommendations that match your taste. Se
 | Search parser: genres, years, decades and people from plain text | `src/lib/search/parseQuery.ts` |
 | Recommendations: content-based scoring on genres, director and lead cast, weighted by your stars | `src/lib/recommend.ts` |
 | Movie data: one `Catalog` interface with two implementations, TMDB or built-in samples | `src/lib/data/` |
-| Accounts and ratings: Drizzle schema and SQL migrations; ratings functions tested against a real in-memory Postgres (PGlite) | `src/db/`, `drizzle/` |
+| Accounts, ratings, watchlist and reviews: Drizzle schema and SQL migrations; database functions tested against a real in-memory Postgres (PGlite) | `src/db/`, `drizzle/` |
 | Sign-in: Auth.js with Google, users stored through the Drizzle adapter, sessions in signed cookies | `src/auth.ts` |
 | TMDB catalog: searches people through their filmographies (directors by their director credits only); recommendation candidates come from TMDB's "also liked" lists and loved directors' best-known films | `src/lib/tmdb/` |
 
