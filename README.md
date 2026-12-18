@@ -7,6 +7,7 @@ Rate the movies you've watched and get recommendations that match your taste. Se
 ## Features
 
 - **Rate movies** from 1 to 5 stars, right from the grid or on a movie's page.
+- **Write reviews** of the movies you've seen, and reply to other people's reviews. Every review comes with a star rating.
 - **Sign in with Google** to keep your ratings on every device. Ratings made before signing in are moved into your account, and never overwrite ratings already there.
 - **Recommendations** ("more like what you loved") with the reason for each pick, such as *Because you rated Inception ★★★★★ · Also directed by Christopher Nolan*.
 - **Smart search, with no AI and no cost.** Simple rules turn plain sentences into filters:

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { setRating, useRatings } from "@/lib/ratingsStore";
+import { setRating, useRatingError, useRatings } from "@/lib/ratingsStore";
 import type { Stars } from "@/lib/types";
 
 const VALUES: Stars[] = [1, 2, 3, 4, 5];
@@ -19,12 +19,13 @@ export function StarRating({
   removable?: boolean;
 }) {
   const current = useRatings()[movieId];
+  const problem = useRatingError(movieId);
   const [hover, setHover] = useState<number | null>(null);
   const shown = hover ?? current ?? 0;
   const star = size === "sm" ? "text-lg" : "text-2xl";
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <div
         role="radiogroup"
         aria-label={`Your rating for ${title}`}
@@ -72,6 +73,11 @@ export function StarRating({
         >
           Remove
         </button>
+      )}
+      {problem && (
+        <span role="alert" className="basis-full text-xs text-red-300">
+          {problem}
+        </span>
       )}
     </div>
   );

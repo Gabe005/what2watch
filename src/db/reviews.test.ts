@@ -3,13 +3,14 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { beforeEach, describe, expect, it } from "vitest";
-import { setRating, type Db } from "./ratings";
+import { getRatings, setRating, type Db } from "./ratings";
 import {
   cleanBody,
   createReply,
   createReview,
   deleteReply,
   deleteReview,
+  hasReview,
   listReviews,
   REVIEW_MAX,
   updateReply,
@@ -95,6 +96,26 @@ describe("reviews", () => {
 
     expect(await deleteReview(db, alice, id)).toBe(true);
     expect(await listReviews(db, movie)).toEqual([]);
+  });
+
+  it("sets the author's rating when an edit comes with stars, and only for the author", async () => {
+    const id = (await createReview(db, alice, movie, "Original"))!;
+    expect(await updateReview(db, alice, id, "Better than I remembered", 5)).toBe(true);
+    expect((await listReviews(db, movie))[0].stars).toBe(5);
+
+    expect(await updateReview(db, bob, id, "Hacked", 1)).toBe(false);
+    expect((await listReviews(db, movie))[0].stars).toBe(5);
+    expect(await getRatings(db, bob)).toEqual({});
+  });
+
+  it("tells whether a user has reviewed a movie", async () => {
+    expect(await hasReview(db, alice, movie)).toBe(false);
+    const id = (await createReview(db, alice, movie, "Loved it"))!;
+    expect(await hasReview(db, alice, movie)).toBe(true);
+    expect(await hasReview(db, bob, movie)).toBe(false);
+    expect(await hasReview(db, alice, 155)).toBe(false);
+    await deleteReview(db, alice, id);
+    expect(await hasReview(db, alice, movie)).toBe(false);
   });
 
   it("rejects empty or overlong bodies at the database level", async () => {

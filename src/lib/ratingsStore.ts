@@ -67,6 +67,7 @@ function withRating(ratings: Ratings, movieId: number, stars: Stars | null): Rat
 }
 
 export function setRating(movieId: number, stars: Stars | null) {
+  if (ratingError?.movieId === movieId) ratingError = null;
   if (mode === "local") {
     writeLocal(withRating(readLocal(), movieId, stars));
     emit();
@@ -82,15 +83,26 @@ export function setRating(movieId: number, stars: Stars | null) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ movieId, stars }),
   })
-    .then((res) => {
-      if (!res.ok) throw new Error(`Saving rating failed: ${res.status}`);
+    .then(async (res) => {
+      if (res.ok) return;
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      throw new Error(data?.error ?? "Couldn’t save your rating. Try again.");
     })
-    .catch(() => {
+    .catch((e: Error) => {
       if (accountCache[movieId] === (stars ?? undefined)) {
         accountCache = withRating(accountCache, movieId, before[movieId] ?? null);
-        emit();
       }
+      ratingError = { movieId, message: e.message };
+      emit();
     });
+}
+
+/** Why the last rating change didn't save, such as removing the rating behind a review. */
+let ratingError: { movieId: number; message: string } | null = null;
+
+export function useRatingError(movieId: number): string | null {
+  const error = useSyncExternalStore(subscribe, () => ratingError, () => null);
+  return error?.movieId === movieId ? error.message : null;
 }
 
 /** Switch to the signed-in user's account, copying in any ratings made while signed out. */

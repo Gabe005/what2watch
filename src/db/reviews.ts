@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Author, Review, ReviewReply } from "../lib/types";
-import { isStars, type Db } from "./ratings";
+import type { Stars } from "../lib/types";
+import { isStars, setRating, type Db } from "./ratings";
 import { REPLY_MAX, REVIEW_MAX, ratings, reviewReplies, reviews, users } from "./schema";
 
 export { REPLY_MAX, REVIEW_MAX };
@@ -87,6 +88,16 @@ export async function listReviews(db: Db, movieId: number): Promise<Review[]> {
   }));
 }
 
+/** Whether this user has written a review of the movie. */
+export async function hasReview(db: Db, userId: string, movieId: number): Promise<boolean> {
+  const rows = await db
+    .select({ id: reviews.id })
+    .from(reviews)
+    .where(and(eq(reviews.userId, userId), eq(reviews.movieId, movieId)))
+    .limit(1);
+  return rows.length > 0;
+}
+
 /** Write a review. Returns its id, or null if this user already reviewed the movie. */
 export async function createReview(db: Db, userId: string, movieId: number, body: string): Promise<string | null> {
   const [row] = await db
@@ -97,14 +108,25 @@ export async function createReview(db: Db, userId: string, movieId: number, body
   return row?.id ?? null;
 }
 
-/** Edit a review. Only its author can; returns false if it isn't theirs or doesn't exist. */
-export async function updateReview(db: Db, userId: string, reviewId: string, body: string): Promise<boolean> {
-  const rows = await db
+/**
+ * Edit a review, and set the author's rating of the movie when stars are given.
+ * Only its author can; returns false if it isn't theirs or doesn't exist.
+ */
+export async function updateReview(
+  db: Db,
+  userId: string,
+  reviewId: string,
+  body: string,
+  stars?: Stars,
+): Promise<boolean> {
+  const [row] = await db
     .update(reviews)
     .set({ body, editedAt: new Date() })
     .where(and(eq(reviews.id, reviewId), eq(reviews.userId, userId)))
-    .returning({ id: reviews.id });
-  return rows.length > 0;
+    .returning({ movieId: reviews.movieId });
+  if (!row) return false;
+  if (stars) await setRating(db, userId, row.movieId, stars);
+  return true;
 }
 
 /** Delete a review and its replies. Only its author can. */
