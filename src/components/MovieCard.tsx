@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Movie } from "@/lib/types";
 import { genreById } from "@/lib/genres";
+import { NotInterestedButton } from "./NotInterestedButton";
 import { Poster } from "./Poster";
 import { StarRating } from "./StarRating";
 import { WatchlistButton } from "./WatchlistButton";
@@ -9,12 +10,15 @@ export function MovieCard({
   movie,
   rateable = false,
   note,
+  onNotInterested,
 }: {
   movie: Movie;
   /** Show stars under the card so it can be rated without opening it. */
   rateable?: boolean;
   /** A line under the title, such as the reason it was recommended. */
   note?: React.ReactNode;
+  /** Show a "Not interested" button on the poster (for recommendations); called after it hides the movie. */
+  onNotInterested?: () => void;
 }) {
   const genres = movie.genreIds
     .slice(0, 2)
@@ -28,6 +32,11 @@ export function MovieCard({
         <Link href={`/movie/${movie.id}`} className="block rounded-lg outline-offset-4">
           <Poster movie={movie} />
         </Link>
+        {onNotInterested && (
+          <div className="absolute left-2 top-2">
+            <NotInterestedButton movieId={movie.id} title={movie.title} variant="icon" onHide={onNotInterested} />
+          </div>
+        )}
         <div className="absolute right-2 top-2">
           <WatchlistButton movieId={movie.id} title={movie.title} variant="icon" />
         </div>

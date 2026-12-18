@@ -21,9 +21,9 @@ export interface Catalog {
   search(query: ParsedQuery): Promise<SearchResult>;
   /**
    * Movies, with credits, that could be recommended to someone with these ratings.
-   * Never includes a movie they already rated.
+   * Never includes a movie they already rated, or one in `exclude` (movies they're not interested in).
    */
-  candidatesFor(ratings: Ratings, max?: number): Promise<Movie[]>;
+  candidatesFor(ratings: Ratings, max?: number, exclude?: ReadonlySet<number>): Promise<Movie[]>;
 }
 
 const STOP_WORDS = new Set(["a", "an", "the", "of", "and", "in", "on", "to", "with", "for"]);
@@ -74,8 +74,8 @@ export class SampleCatalog implements Catalog {
     return [...this.movies].sort((a, b) => b.voteAverage - a.voteAverage).slice(0, limit);
   }
 
-  async candidatesFor(ratings: Ratings) {
-    return this.movies.filter((m) => ratings[m.id] === undefined);
+  async candidatesFor(ratings: Ratings, _max?: number, exclude?: ReadonlySet<number>) {
+    return this.movies.filter((m) => ratings[m.id] === undefined && !exclude?.has(m.id));
   }
 
   async search(query: ParsedQuery): Promise<SearchResult> {
